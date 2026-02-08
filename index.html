@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pasta segura</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' x2='1'%3E%3Cstop stop-color='%230ab1c8'/%3E%3Cstop offset='1' stop-color='%2309899b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect rx='14' width='64' height='64' fill='url(%23g)'/%3E%3Cpath fill='%23fff' d='M22 18l4 4h16a3 3 0 013 3v20a3 3 0 01-3 3H16a3 3 0 01-3-3V21a3 3 0 013-3h6z'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#0ab1c8">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <style>
+    :root {
+      --bg: #f7f7f9;
+      --card: #ffffff;
+      --text: #0b0b0d;
+      --text-muted: #5c5d63;
+      --accent: #0ab1c8;
+      --accent-dark: #0a8ea1;
+      --border: #e6e7ea;
+      --shadow: 0 6px 18px rgba(0,0,0,0.08);
+    }
+    .dark {
+      --bg: #0c0d10;
+      --card: #111318;
+      --text: #f4f6fb;
+      --text-muted: #9aa1ad;
+      --accent: #0ab1c8;
+      --accent-dark: #0a8ea1;
+      --border: #1e2128;
+      --shadow: 0 10px 28px rgba(0,0,0,0.35);
+    }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+    .phone {
+      max-width: 100%;
+      height: 100dvh;
+      margin: 0;
+      background: var(--card);
+      border-radius: 0;
+      box-shadow: none;
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+      overflow: hidden;
+      border: none;
+      position: relative;
+    }
+    .status-bar {
+      display: none;
+    }
+    .status-left {
+      font-weight: 600;
+      font-size: 16px;
+      letter-spacing: 0.2px;
+    }
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #2e2f34;
+    }
+    .status-icon {
+      width: 22px;
+      height: 22px;
+      display: inline-grid;
+      place-items: center;
+    }
+    .content {
+      padding: calc(24px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom)) 20px;
+      overflow: auto;
+      background: radial-gradient(1200px 600px at 50% -200px, rgba(10,177,200,0.18) 0%, transparent 40%), linear-gradient(180deg, var(--card) 0%, var(--bg) 100%);
+    }
+    .header {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+      position: relative;
+    }
+    .folder-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: radial-gradient(100% 100% at 50% 0%, #22c1d3 0%, #0ab1c8 60%, #09899b 100%);
+      box-shadow: 0 8px 16px rgba(10, 177, 200, 0.35);
+      display: grid;
+      place-items: center;
+    }
+    .folder-icon svg {
+      width: 24px;
+      height: 24px;
+      fill: #ffffff;
+    }
+    .title {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+    .menu-dot {
+      width: 32px;
+      height: 32px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      color: #2e2f34;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+    }
+    .menu-popover {
+      position: absolute;
+      right: 8px;
+      top: 52px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      min-width: 180px;
+      display: none;
+      overflow: hidden;
+      z-index: 10;
+    }
+    .menu-item {
+      padding: 10px 12px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .menu-item:hover {
+      background: rgba(10,177,200,0.08);
+    }
+    .intro {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .intro h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .intro p {
+      margin: 8px 0 16px;
+      color: var(--text-muted);
+      font-size: 14px;
+    }
+    .primary-button {
+      appearance: none;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 99px;
+      font-weight: 700;
+      font-size: 14px;
+      letter-spacing: 0.3px;
+      box-shadow: 0 8px 18px rgba(10,177,200,0.35);
+      cursor: pointer;
+      transition: transform 0.06s ease, filter 0.2s ease, background 0.2s ease;
+    }
+    .primary-button:active {
+      transform: scale(0.98);
+      filter: brightness(0.98);
+      background: var(--accent-dark);
+    }
+    .apps-section {
+      margin-top: 16px;
+    }
+    .apps-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .apps-title {
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .apps-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px 12px;
+      padding: 8px 4px 4px;
+    }
+    .app-tile {
+      display: grid;
+      justify-items: center;
+      gap: 8px;
+      position: relative;
+    }
+    .app-icon {
+      width: 58px;
+      height: 58px;
+      border-radius: 16px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 6px 14px rgba(0,0,0,0.12);
+      font-size: 24px;
+      color: #fff;
+      user-select: none;
+      transition: transform 120ms ease, box-shadow 120ms ease;
+    }
+    .app-icon:active {
+      transform: scale(0.96);
+      box-shadow: 0 3px 10px rgba(0,0,0,0.12);
+    }
+    .remove-btn {
+      position: absolute;
+      top: -6px;
+      right: -6px;
+      width: 22px;
+      height: 22px;
+      border-radius: 11px;
+      background: #ff4354;
+      color: #fff;
+      font-weight: 900;
+      font-size: 14px;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.18);
+      cursor: pointer;
+    }
+    .edit-mode .remove-btn {
+      display: flex;
+    }
+    .app-name {
+      font-size: 12px;
+      color: var(--text);
+      text-align: center;
+      max-width: 76px;
+    }
+    .empty-state {
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      color: var(--text-muted);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      margin-top: 10px;
+    }
+    .bottom-bar {
+      height: 56px;
+      background: #fafafa;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      place-items: center;
+    }
+    .nav-pill {
+      width: 86px;
+      height: 6px;
+      background: #d0d1d6;
+      border-radius: 99px;
+      grid-column: 2;
+    }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+      border: 0;
+    }
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.36);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 20;
+      backdrop-filter: blur(8px);
+    }
+    .fab {
+      position: absolute;
+      bottom: 78px;
+      right: 20px;
+      width: 56px;
+      height: 56px;
+      border-radius: 28px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      box-shadow: 0 12px 22px rgba(10,177,200,0.35);
+      cursor: pointer;
+    }
+    .fab:active { transform: scale(0.98); }
+    .ripple-container { position: relative; overflow: hidden; }
+    .ripple-ink {
+      position: absolute;
+      border-radius: 999px;
+      transform: scale(0);
+      background: rgba(255,255,255,0.35);
+      opacity: 0.75;
+      pointer-events: none;
+      animation: ripple 500ms ease-out forwards;
+    }
+    @keyframes ripple { to { transform: scale(1); opacity: 0; } }
+    .app-window {
+      position: fixed;
+      inset: 0;
+      background: #fff;
+      display: none;
+      z-index: 30;
+      transform: translateY(8%);
+      opacity: 0;
+      transition: transform 220ms ease-out, opacity 220ms ease-out;
+    }
+    .app-window.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+    .app-header {
+      height: 56px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--border);
+      background: #fff;
+    }
+    .app-header .row-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
+      font-size: 16px;
+    }
+    .back-btn {
+      appearance: none;
+      border: none;
+      background: #f3f4f6;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+    .app-content {
+      height: calc(100vh - 56px);
+      overflow: auto;
+      padding: 20px;
+      display: grid;
+      align-items: start;
+      justify-items: center;
+      background: linear-gradient(180deg,#ffffff 0%,#fafafb 100%);
+    }
+    .loader {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 5px solid #e6e7ea;
+      border-top-color: var(--accent);
+      animation: spin 0.9s linear infinite;
+      margin-top: 40px;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .error-box {
+      margin-top: 24px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      background: #fff5f5;
+      color: #8a1c27;
+      font-weight: 600;
+    }
+    .sheet {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border-top-left-radius: 20px;
+      border-top-right-radius: 20px;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      padding: 16px;
+      animation: slideUp 160ms ease-out;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(16px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .sheet h3 {
+      margin: 0 0 10px 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .app-list {
+      display: grid;
+      gap: 10px;
+      max-height: 40vh;
+      overflow: auto;
+      padding-right: 4px;
+    }
+    .app-row {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .row-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      font-size: 18px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.12);
+    }
+    .sheet-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .ghost {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .danger {
+      color: #c01632;
+    }
+  </style>
+</head>
+<body>
+  <div class="phone" role="region" aria-label="Tela da Pasta segura">
+    <div class="status-bar" aria-hidden="true">
+      <div class="status-left">12:45</div>
+      <div class="status-right">
+        <span class="status-icon" title="Wi‑Fi">
+          <svg viewBox="0 0 24 24" width="20" height="20">
+            <path d="M12 18.5c.9 0 1.6.7 1.6 1.6s-.7 1.6-1.6 1.6-1.6-.7-1.6-1.6.7-1.6 1.6-1.6zm-5.7-4.4a9.3 9.3 0 0111.4 0l-1.4 1.6a7.1 7.1 0 00-8.6 0l-1.4-1.6zm-3.4-4a15.2 15.2 0 0118.2 0l-1.5 1.7a13 13 0 00-15.1 0l-1.6-1.7z" fill="#2e2f34"/>
+          </svg>
+        </span>
+        <span class="status-icon" title="Sinal">
+          <svg viewBox="0 0 24 24" width="20" height="20">
+            <path d="M3 18h2v3H3v-3zm4-4h2v7H7v-7zm4-4h2v11h-2V10zm4-4h2v15h-2V6zm4-4h2v19h-2V2z" fill="#2e2f34"/>
+          </svg>
+        </span>
+        <span class="status-icon" title="Bateria">
+          <svg viewBox="0 0 24 24" width="22" height="22">
+            <rect x="2" y="7" width="18" height="10" rx="2" ry="2" fill="#2e2f34"/>
+            <rect x="4" y="9" width="12" height="6" rx="1" ry="1" fill="#ffffff"/>
+            <rect x="20" y="10" width="2" height="4" rx="1" ry="1" fill="#2e2f34"/>
+          </svg>
+        </span>
+      </div>
+    </div>
+    <div class="content">
+      <div class="header">
+        <div class="folder-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24">
+            <path d="M10 4l2 2h6a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h4z"/>
+          </svg>
+        </div>
+        <div class="title">Pasta segura</div>
+        <button class="menu-dot" aria-label="Mais opções" id="menuBtn" hidden>⋮</button>
+        <div class="menu-popover" id="menuPopover">
+          <div class="menu-item" id="toggleTheme">Alternar tema</div>
+          <div class="menu-item" id="sortAZ">Ordenar A–Z</div>
+          <div class="menu-item" id="sortZA">Ordenar Z–A</div>
+          <div class="menu-item" id="sortRecent">Ordenar recentes</div>
+          <div class="menu-item" id="menuClear">Remover todos</div>
+          <div class="menu-item" id="menuAbout">Sobre</div>
+        </div>
+      </div>
+      <div class="intro" id="intro">
+        <h2>Adicione um aplicativo para manter seguro</h2>
+        <p>Depois, se quiser, adicione outros aplicativos.</p>
+        <button class="primary-button" id="openSheet">Adicionar aplicativo</button>
+      </div>
+      <div class="apps-section" id="appsSection" hidden>
+        <div class="apps-header">
+          <div class="apps-title">Apps na Pasta segura</div>
+          <div>
+            <button class="primary-button" id="quickAdd">Adicionar aplicativo</button>
+            <button class="ghost" id="toggleEdit" hidden>Editar</button>
+          <button class="ghost danger" id="clearApps">Remover todos</button>
+          </div>
+        </div>
+        <div class="apps-grid" id="appsGrid"></div>
+      </div>
+    </div>
+    <div class="bottom-bar" aria-hidden="true">
+      <div class="nav-pill"></div>
+    </div>
+  </div>
+
+  <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet">
+      <h3 id="sheetTitle">Adicionar aplicativo</h3>
+      <div style="display:none;place-items:center;margin-bottom:6px;">
+        <div id="sheetHandle" style="width:40px;height:4px;border-radius:99px;background:#d0d1d6;"></div>
+      </div>
+      <div style="display:none;margin-bottom:8px">
+        <input id="searchInput" type="search" placeholder="Buscar apps" aria-label="Buscar apps" style="width:100%;padding:10px;border:1px solid var(--border);border-radius:12px;">
+      </div>
+      <div style="display:none;gap:8px;margin-bottom:8px">
+        <button class="ghost" id="tabCatalog">Catálogo</button>
+        <button class="ghost" id="tabCustom">Personalizado</button>
+        <button class="ghost" id="selectAll">Selecionar todos</button>
+        <button class="ghost" id="clearSelection">Limpar seleção</button>
+      </div>
+      <div class="app-list" id="appList" style="display:none"></div>
+      <div id="customForm" style="display:block;margin-top:8px;border:1px solid var(--border);border-radius:12px;padding:12px">
+        <div style="display:grid;place-items:center;gap:10px;margin-bottom:8px">
+          <button class="primary-button" id="pickAndroid">Escolher aplicativo do Android</button>
+        </div>
+      </div>
+      <div class="sheet-actions">
+        <button class="ghost" id="cancel">Concluir</button>
+      </div>
+    </div>
+  </div>
+  <div class="app-window" id="appWindow" role="dialog" aria-modal="true" aria-label="App aberto">
+    <div class="app-header">
+      <button class="back-btn" id="closeApp">Voltar</button>
+      <div id="appHeaderInfo" style="display:flex;align-items:center;gap:10px">
+        <div class="row-icon" id="appHeaderIcon"></div>
+        <div id="appHeaderName" style="font-weight:700"></div>
+      </div>
+      <div><button class="ghost" id="openNative">Abrir app</button></div>
+    </div>
+    <div class="app-content">
+      <div class="loader" id="appLoader"></div>
+      <div class="error-box" id="appError" style="display:none">Você não adicionou o aplicativo corretamente. Desligue e ligue seu aparelho para voltar a funcionar.</div>
+    </div>
+  </div>
+
+  <script>
+    const catalog = [
+      { name: 'WhatsApp', color: '#25D366', icon: '💬' },
+      { name: 'Galeria', color: '#f06292', icon: '🖼️' },
+      { name: 'Mensagens', color: '#1E88E5', icon: '💌' },
+      { name: 'Chrome', color: '#4285F4', icon: '🌐' },
+      { name: 'Gmail', color: '#D93025', icon: '✉️' },
+      { name: 'Notas', color: '#F9A825', icon: '📝' },
+      { name: 'Banco', color: '#3740ff', icon: '🏦' },
+      { name: 'Fotos', color: '#7e57c2', icon: '📷' },
+      { name: 'Calc', color: '#00c853', icon: '🧮' },
+      { name: 'Relógio', color: '#546e7a', icon: '⏰' }
+    ];
+    const STORAGE_KEY = 'secure_folder_apps_v1';
+    const THEME_KEY = 'secure_folder_theme';
+    const SORT_KEY = 'secure_folder_sort';
+    const state = [];
+    let editMode = false;
+    let searchQuery = '';
+    let sortMode = 'recent';
+    const modal = document.getElementById('modal');
+    const sheetOpen = document.getElementById('openSheet');
+    const cancel = document.getElementById('cancel');
+    // remover botão confirmar (simplificação)
+    const appListEl = document.getElementById('appList');
+    const appsGrid = document.getElementById('appsGrid');
+    const appsSection = document.getElementById('appsSection');
+    const intro = document.getElementById('intro');
+    const clearApps = document.getElementById('clearApps');
+    const toggleEdit = document.getElementById('toggleEdit');
+    const searchInput = document.getElementById('searchInput');
+    const appWindow = document.getElementById('appWindow');
+    const closeApp = document.getElementById('closeApp');
+    const appHeaderIcon = document.getElementById('appHeaderIcon');
+    const appHeaderName = document.getElementById('appHeaderName');
+    const appLoader = document.getElementById('appLoader');
+    const appError = document.getElementById('appError');
+    const menuBtn = document.getElementById('menuBtn');
+    const menuPopover = document.getElementById('menuPopover');
+    const toggleTheme = document.getElementById('toggleTheme');
+    const sortAZ = document.getElementById('sortAZ');
+    const sortZA = document.getElementById('sortZA');
+    const sortRecent = document.getElementById('sortRecent');
+    const menuClear = document.getElementById('menuClear');
+    const menuAbout = document.getElementById('menuAbout');
+    const tabCatalog = document.getElementById('tabCatalog');
+    const tabCustom = document.getElementById('tabCustom');
+    const selectAll = document.getElementById('selectAll');
+    const clearSelection = document.getElementById('clearSelection');
+    const customForm = document.getElementById('customForm');
+    const pickAndroid = document.getElementById('pickAndroid');
+    const quickAdd = document.getElementById('quickAdd');
+    const sheetHandle = document.getElementById('sheetHandle');
+    let currentApp = null;
+
+    function toggleModal(show) {
+      modal.style.display = show ? 'flex' : 'none';
+    }
+    function setFaviconPng() {
+      const c = document.createElement('canvas');
+      c.width = 64; c.height = 64;
+      const ctx = c.getContext('2d');
+      const g = ctx.createLinearGradient(0,0,64,0);
+      g.addColorStop(0,'#0ab1c8');
+      g.addColorStop(1,'#09899b');
+      ctx.fillStyle = g;
+      const r = 14;
+      ctx.beginPath();
+      ctx.moveTo(r,0);
+      ctx.lineTo(64-r,0);
+      ctx.quadraticCurveTo(64,0,64,r);
+      ctx.lineTo(64,64-r);
+      ctx.quadraticCurveTo(64,64,64-r,64);
+      ctx.lineTo(r,64);
+      ctx.quadraticCurveTo(0,64,0,64-r);
+      ctx.lineTo(0,r);
+      ctx.quadraticCurveTo(0,0,r,0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.beginPath();
+      ctx.moveTo(22,18);
+      ctx.lineTo(26,22);
+      ctx.lineTo(48,22);
+      ctx.quadraticCurveTo(52,22,52,26);
+      ctx.lineTo(52,46);
+      ctx.quadraticCurveTo(52,50,48,50);
+      ctx.lineTo(16,50);
+      ctx.quadraticCurveTo(12,50,12,46);
+      ctx.lineTo(12,21);
+      ctx.quadraticCurveTo(12,18,15,18);
+      ctx.lineTo(22,18);
+      ctx.closePath();
+      ctx.fill();
+      const link = document.createElement('link');
+      link.rel = 'icon';
+      link.type = 'image/png';
+      link.href = c.toDataURL('image/png');
+      document.head.appendChild(link);
+    }
+    function attachRipple(el, color = 'rgba(255,255,255,0.35)') {
+      if (!el) return;
+      el.classList.add('ripple-container');
+      el.addEventListener('pointerdown', (e) => {
+        const rect = el.getBoundingClientRect();
+        const size = Math.max(rect.width, rect.height);
+        const x = e.clientX - rect.left - size/2;
+        const y = e.clientY - rect.top - size/2;
+        const ink = document.createElement('span');
+        ink.className = 'ripple-ink';
+        ink.style.width = ink.style.height = size + 'px';
+        ink.style.left = x + 'px';
+        ink.style.top = y + 'px';
+        ink.style.background = color;
+        el.appendChild(ink);
+        setTimeout(() => { ink.remove(); }, 600);
+      }, { passive: true });
+    }
+    function applyTheme() {
+      const t = localStorage.getItem(THEME_KEY) || 'light';
+      document.body.classList.toggle('dark', t === 'dark');
+    }
+    function toggleThemeAction() {
+      const current = localStorage.getItem(THEME_KEY) || 'light';
+      const next = current === 'light' ? 'dark' : 'light';
+      localStorage.setItem(THEME_KEY, next);
+      applyTheme();
+    }
+    function setSort(mode) {
+      sortMode = mode;
+      localStorage.setItem(SORT_KEY, sortMode);
+      renderGrid();
+    }
+    function sortApps(list) {
+      if (sortMode === 'az') return list.sort((a,b)=>a.name.localeCompare(b.name));
+      if (sortMode === 'za') return list.sort((a,b)=>b.name.localeCompare(a.name));
+      return list;
+    }
+    function toggleMenu(show) {
+      menuPopover.style.display = show ? 'block' : 'none';
+    }
+    function closeMenus(e) {
+      if (!menuPopover.contains(e.target) && e.target !== menuBtn) toggleMenu(false);
+    }
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+    function load() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) {
+          state.length = 0;
+          parsed.forEach(a => {
+            state.push({ id: a.id || (Date.now()+Math.random()), name: a.name, color: a.color, icon: a.icon, image: a.image, package: a.package || '', deeplink: a.deeplink || '' });
+          });
+        }
+      } catch {}
+    }
+    function renderGrid() {
+      const apps = state.slice();
+      appsGrid.innerHTML = '';
+      if (apps.length === 0) {
+        appsSection.hidden = true;
+        intro.hidden = false;
+        return;
+      }
+      appsSection.hidden = false;
+      intro.hidden = true;
+      const frag = document.createDocumentFragment();
+      sortApps(apps).forEach(app => {
+        const tile = document.createElement('div');
+        tile.className = 'app-tile' + (editMode ? ' edit-mode' : '');
+        const icon = document.createElement('div');
+        icon.className = 'app-icon';
+        icon.style.background = app.color;
+        if (app.image) {
+          icon.style.backgroundImage = `url(${app.image})`;
+          icon.style.backgroundSize = 'cover';
+          icon.style.backgroundPosition = 'center';
+        } else {
+          icon.textContent = app.icon || '📱';
+        }
+        attachRipple(icon, 'rgba(255,255,255,0.35)');
+        const label = document.createElement('div');
+        label.className = 'app-name';
+        label.textContent = app.name;
+        const remove = document.createElement('button');
+        remove.className = 'remove-btn';
+        remove.textContent = '×';
+        remove.title = 'Remover';
+        remove.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const idx = state.findIndex(x => (x.id ?? x.name) === (app.id ?? app.name));
+          if (idx >= 0) state.splice(idx, 1);
+          save();
+          renderGrid();
+        });
+        let pressTimer;
+        tile.addEventListener('pointerdown', () => {
+          pressTimer = setTimeout(() => {
+            editMode = true;
+            toggleEdit.textContent = 'Concluir';
+            renderGrid();
+          }, 400);
+        });
+        tile.addEventListener('pointerup', (e) => {
+          clearTimeout(pressTimer);
+          if (!editMode) openApp(app, icon);
+        });
+        tile.append(icon, label, remove);
+        frag.appendChild(tile);
+      });
+      appsGrid.appendChild(frag);
+    }
+    function openApp(app, sourceEl) {
+      currentApp = app;
+      appHeaderIcon.style.background = app.color;
+      appHeaderIcon.textContent = app.icon;
+      appHeaderName.textContent = app.name;
+      appLoader.style.display = 'block';
+      appError.style.display = 'none';
+      let clone;
+      if (sourceEl) {
+        const sRect = sourceEl.getBoundingClientRect();
+        appWindow.style.display = 'block';
+        const tRect = appHeaderIcon.getBoundingClientRect();
+        clone = document.createElement('div');
+        clone.style.position = 'fixed';
+        clone.style.left = sRect.left + 'px';
+        clone.style.top = sRect.top + 'px';
+        clone.style.width = sRect.width + 'px';
+        clone.style.height = sRect.height + 'px';
+        clone.style.borderRadius = window.getComputedStyle(sourceEl).borderRadius;
+        clone.style.boxShadow = '0 8px 16px rgba(0,0,0,0.18)';
+        clone.style.background = app.color;
+        if (app.image) {
+          clone.style.backgroundImage = `url(${app.image})`;
+          clone.style.backgroundSize = 'cover';
+          clone.style.backgroundPosition = 'center';
+        }
+        clone.style.zIndex = 40;
+        clone.style.transition = 'all 220ms ease-out';
+        document.body.appendChild(clone);
+        requestAnimationFrame(() => {
+          clone.style.left = tRect.left + 'px';
+          clone.style.top = tRect.top + 'px';
+          clone.style.width = tRect.width + 'px';
+          clone.style.height = tRect.height + 'px';
+          clone.style.borderRadius = window.getComputedStyle(appHeaderIcon).borderRadius;
+        });
+        setTimeout(() => {
+          clone.remove();
+          appWindow.classList.add('show');
+        }, 220);
+      } else {
+        appWindow.style.display = 'block';
+        requestAnimationFrame(()=>appWindow.classList.add('show'));
+      }
+      setTimeout(() => {
+        appLoader.style.display = 'none';
+        appError.style.display = 'block';
+        setTimeout(() => {
+          appError.style.display = 'none';
+        }, 3000);
+      }, 1200);
+    }
+    function openNativeApp(app) {
+      try {
+        if (app && app.deeplink) {
+          window.location.href = app.deeplink;
+          return;
+        }
+        if (app && app.package) {
+          const intent = `intent://#Intent;package=${app.package};end`;
+          window.location.href = intent;
+          return;
+        }
+      } catch {}
+    }
+    sheetOpen.addEventListener('click', () => {
+      customForm.style.display = 'block';
+      toggleModal(true);
+    });
+    cancel.addEventListener('click', () => toggleModal(false));
+    pickAndroid.addEventListener('click', () => {
+      try {
+        const name = (prompt('Digite o nome do aplicativo') || '').trim();
+        if (!name) return;
+        const link = (prompt('Opcional: cole o deep link do app (ex.: whatsapp://send)') || '').trim();
+        const pkg = (prompt('Opcional: cole o pacote Android (ex.: com.whatsapp)') || '').trim();
+        state.push({ id: Date.now()+Math.random(), name, color: '#0ab1c8', icon: '📱', image: '', package: pkg, deeplink: link });
+        save();
+        renderGrid();
+      } catch {}
+    });
+    selectAll.addEventListener('click', () => {
+      catalog.forEach(app => state.set(app.name, app));
+      renderCatalog();
+    });
+    clearSelection.addEventListener('click', () => {
+      catalog.forEach(app => state.delete(app.name));
+      renderCatalog();
+    });
+    tabCatalog.addEventListener('click', () => {
+      customForm.style.display = 'none';
+      appListEl.style.display = 'grid';
+    });
+    tabCustom.addEventListener('click', () => {
+      customForm.style.display = 'block';
+      appListEl.style.display = 'none';
+    });
+    
+    quickAdd.addEventListener('click', () => {
+      customForm.style.display = 'block';
+      toggleModal(true);
+    });
+    // FAB removido para simplificação
+    attachRipple(document.getElementById('openSheet'));
+    attachRipple(document.getElementById('confirm'));
+    attachRipple(document.getElementById('cancel'));
+    attachRipple(document.getElementById('toggleEdit'));
+    attachRipple(document.getElementById('clearApps'));
+    attachRipple(document.getElementById('menuBtn'));
+    attachRipple(document.getElementById('quickAdd'));
+    attachRipple(document.getElementById('closeApp'), 'rgba(0,0,0,0.15)');
+    clearApps.addEventListener('click', () => {
+      state.length = 0;
+      save();
+      renderGrid();
+    });
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) toggleModal(false);
+    });
+    toggleEdit.addEventListener('click', () => {
+      editMode = !editMode;
+      toggleEdit.textContent = editMode ? 'Concluir' : 'Editar';
+      renderGrid();
+    });
+    searchInput.addEventListener('input', () => {
+      searchQuery = searchInput.value;
+      renderCatalog();
+    });
+    closeApp.addEventListener('click', () => {
+      appWindow.classList.remove('show');
+      setTimeout(()=>{ appWindow.style.display = 'none'; }, 180);
+    });
+    document.getElementById('openNative').addEventListener('click', () => openNativeApp(currentApp));
+    menuBtn.addEventListener('click', () => {
+      toggleMenu(menuPopover.style.display !== 'block');
+    });
+    document.addEventListener('click', closeMenus);
+    toggleTheme.addEventListener('click', () => { toggleThemeAction(); toggleMenu(false); });
+    sortAZ.addEventListener('click', () => { setSort('az'); toggleMenu(false); });
+    sortZA.addEventListener('click', () => { setSort('za'); toggleMenu(false); });
+    sortRecent.addEventListener('click', () => { setSort('recent'); toggleMenu(false); });
+    menuClear.addEventListener('click', () => { state.clear(); save(); renderGrid(); toggleMenu(false); });
+    menuAbout.addEventListener('click', () => { alert('Pasta segura (simulação)'); toggleMenu(false); });
+    setInterval(() => {
+      const d = new Date();
+      const hh = String(d.getHours()).padStart(2,'0');
+      const mm = String(d.getMinutes()).padStart(2,'0');
+      document.querySelector('.status-left').textContent = `${hh}:${mm}`;
+    }, 10000);
+    load();
+    renderGrid();
+    setFaviconPng();
+    applyTheme();
+    sortMode = localStorage.getItem(SORT_KEY) || 'recent';
+  </script>
+</body>
+</html>
